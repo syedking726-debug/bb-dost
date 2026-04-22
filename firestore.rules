@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: name, father_name, cnic, phone, whatsapp, easypaisa, jazzcash, dealer_id, zone_id, status, points, bonus_points, role, created_at
+    //
+    // Collection: dealers
+    // Fields: dealer_name, dealer_code, province, city, zone, qr_code, created_at
+    //
+    // Collection: installations
+    // Fields: user_id, customer_name, phone, address, location, installation_photo, invoice_photo, status, points_awarded, created_at
+    //
+    // Collection: withdrawals
+    // Fields: user_id, points, payment_method, payment_number, status, created_at
+    //
+    // Collection: coupons
+    // Fields: code, points, status, used_by, used_at
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "syedking726@gmail.com" || 
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'status', 'role']) &&
+             data.name is string && data.name.size() > 0 &&
+             data.status in ['pending', 'approved', 'blocked'] &&
+             data.role in ['user', 'admin'];
+    }
+
+    function isValidInstallation(data) {
+      return data.keys().hasAll(['user_id', 'customer_name', 'installation_photo', 'invoice_photo', 'status']) &&
+             data.user_id == request.auth.uid &&
+             data.customer_name is string && data.customer_name.size() > 0 &&
+             data.status == 'pending';
+    }
+
+    function isValidWithdrawal(data) {
+      return data.keys().hasAll(['user_id', 'points', 'payment_method', 'payment_number', 'status']) &&
+             data.user_id == request.auth.uid &&
+             data.points >= 3000 &&
+             data.status == 'pending';
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && 
+                      (isValidUser(request.resource.data) || request.auth.token.email == "syedking726@gmail.com");
+      allow update: if isAdmin() || (isOwner(userId) && 
+                      request.resource.data.role == resource.data.role);
+    }
+
+    match /dealers/{dealerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /installations/{instId} {
+      allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidInstallation(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    match /withdrawals/{withdrawId} {
+      allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidWithdrawal(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    match /coupons/{couponId} {
+      allow read: if isAuthenticated();
+      allow update: if isAuthenticated() && 
+                      request.resource.data.status == 'used' && 
+                      resource.data.status == 'active' &&
+                      request.resource.data.used_by == request.auth.uid;
+      allow create, delete: if isAdmin();
+    }
+
+    match /zones/{zoneId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

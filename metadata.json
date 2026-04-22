@@ -1,0 +1,5 @@
+{
+  "name": "B&B Dost",
+  "description": "A simple and user-friendly app for plumbers and dealers in Pakistan, powered by B-Tech / Beeta Fan.",
+  "requestFramePermissions": ["camera", "geolocation"]
+}

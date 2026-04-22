@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Plumber or Dealer user profile",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "father_name": { "type": "string" },
+        "cnic": { "type": "string" },
+        "phone": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "easypaisa": { "type": "string" },
+        "jazzcash": { "type": "string" },
+        "dealer_id": { "type": "string" },
+        "zone_id": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "blocked"] },
+        "points": { "type": "number" },
+        "bonus_points": { "type": "number" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "cnic", "status", "role"]
+    },
+    "Dealer": {
+      "title": "Dealer",
+      "description": "Dealer information",
+      "type": "object",
+      "properties": {
+        "dealer_name": { "type": "string" },
+        "dealer_code": { "type": "string" },
+        "province": { "type": "string" },
+        "city": { "type": "string" },
+        "zone": { "type": "string" },
+        "qr_code": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dealer_name", "dealer_code"]
+    },
+    "Installation": {
+      "title": "Installation",
+      "description": "Product installation record",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "customer_name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "location": { "type": "object" },
+        "installation_photo": { "type": "string" },
+        "invoice_photo": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "points_awarded": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "customer_name", "installation_photo", "invoice_photo", "status"]
+    },
+    "Withdrawal": {
+      "title": "Withdrawal",
+      "description": "Point withdrawal request",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "points": { "type": "number" },
+        "payment_method": { "type": "string", "enum": ["easypaisa", "jazzcash"] },
+        "payment_number": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "completed", "rejected"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "points", "payment_method", "payment_number", "status"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Product coupon for points",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "points": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "used"] },
+        "used_by": { "type": "string" },
+        "used_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "points", "status"]
+    }
+  },
+  "firestore": {
+    "users": { "schema": "User", "description": "User profiles" },
+    "dealers": { "schema": "Dealer", "description": "Dealers list" },
+    "installations": { "schema": "Installation", "description": "Installation records" },
+    "withdrawals": { "schema": "Withdrawal", "description": "Withdrawal requests" },
+    "coupons": { "schema": "Coupon", "description": "Coupons for scanning" }
+  }
+}
